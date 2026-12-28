@@ -3,7 +3,7 @@
   'use strict';
 
   const KEY = 'floosy.v1';
-  const APP_VERSION = '1.0.8';
+  const APP_VERSION = '1.0.9';
   const CUR = {
     EGP: 'ج.م', SAR: 'ر.س', AED: 'د.إ', KWD: 'د.ك', QAR: 'ر.ق', USD: '$', EUR: '€', GBP: '£'
   };
