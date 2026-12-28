@@ -1,13 +1,13 @@
 /* فلوسي — service worker (offline shell) */
-const VERSION = 'floosy-v1.0.6';
+const VERSION = 'floosy-v1.0.7';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.0.6',
-  './js/core.js?v=1.0.6',
-  './js/charts.js?v=1.0.6',
-  './js/views.js?v=1.0.6',
-  './js/app.js?v=1.0.6',
+  './styles.css?v=1.0.7',
+  './js/core.js?v=1.0.7',
+  './js/charts.js?v=1.0.7',
+  './js/views.js?v=1.0.7',
+  './js/app.js?v=1.0.7',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

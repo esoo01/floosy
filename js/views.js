@@ -94,7 +94,7 @@
         <div style="width:74px;height:74px;border-radius:24px;margin:0 auto 14px;background:linear-gradient(145deg,var(--brand),var(--brand-ink));display:grid;place-items:center;color:#fff;box-shadow:0 12px 26px rgba(14,124,102,.3)">
           ${icon('wallet', 34)}
         </div>
-        <h1 style="font-size:24px;font-weight:800;letter-spacing:-.6px">أهلاً بيك في فلوسي</h1>
+        <h1 style="font-size:24px;font-weight:800">أهلاً بيك في فلوسي</h1>
         <p class="muted small" style="margin-top:6px">سجّل مصاريفك ودخلك في ثواني، واعرف فلوسك راحت فين آخر الشهر. كل حاجة على تليفونك، وشغال من غير نت.</p>
       </div>
       <div class="card" style="margin-top:16px">
@@ -123,10 +123,12 @@
   function home(st) {
     const key = st.month || C.thisMonth();
     const tot = C.monthTotals(key);
-    const prev = C.monthTotals(C.addMonths(key, -1));
+    const isCur = key === C.thisMonth();
+    const prev = isCur ? C.prevPeriodTotals(key) : C.monthTotals(C.addMonths(key, -1));
+    const cmpLabel = isCur ? 'نفس الفترة من الشهر اللي فات' : 'الشهر اللي فات';
     const target = C.monthlyTarget();
     const sts = C.safeToSpend();
-    const isThisMonth = key === C.thisMonth();
+    const isThisMonth = isCur;
     const pct = target ? Math.min(Math.round((tot.expense / target) * 100), 100) : 0;
     const diff = prev.expense ? Math.round(((tot.expense - prev.expense) / prev.expense) * 100) : null;
 
@@ -172,11 +174,17 @@
       <div class="label">صرفت الشهر ده</div>
       <div class="big num">${mask(C.money(tot.expense, { bare: true }))}<span class="cur">${C.CUR[C.get().settings.currency] || ''}</span></div>
       <div class="sub">
-        ${diff !== null ? `<span class="tag">${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)}% عن الشهر اللي فات</span>` : ''}
+        ${diff !== null ? `<span class="tag">${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)}% ${cmpLabel}</span>` : ''}
         ${target ? `<span class="tag">من ${mask(C.money(target, { bare: true }))} ميزانية</span>` : ''}
       </div>
       ${target ? `<div class="bar"><i style="width:${pct}%"></i></div>
       <div class="foot"><span>${pct}% من الميزانية</span><span>${mask(C.money(Math.max(target - tot.expense, 0), { bare: true }))} فاضل</span></div>` : ''}
+    </div>
+
+    <div class="quickadd">
+      <span class="qa-ico">⚡</span>
+      <input id="home-nl" placeholder="اكتب بسرعة: «قهوة 45» أو «صرفت 250 أكل»" autocomplete="off" enterkeyhint="done">
+      <button class="qa-btn" data-action="home-nl-go">سجّل</button>
     </div>
 
     <div class="statgrid">
@@ -193,7 +201,7 @@
       ${sts.daily !== null && isThisMonth ? `<div class="stat" style="grid-column:1/-1;background:var(--brand-soft);box-shadow:none">
         <div class="k" style="color:var(--brand-ink)">${icon('target', 14)} آمن للصرف النهاردة</div>
         <div class="v num" style="color:var(--brand-ink)">${mask(C.money(sts.daily, { bare: true }))}</div>
-        <div class="d" style="color:var(--brand-ink);opacity:.75">فاضل ${C.daysWord(sts.left)} في الشهر</div>
+        <div class="d" style="color:var(--brand-ink);opacity:.75">من ${mask(C.money(sts.remaining, { bare: true }))} فاضل على ${C.daysWord(sts.left)} (النهاردة داخلاهم)</div>
       </div>` : ''}
     </div>
 
@@ -349,8 +357,8 @@
         </div>
         <div class="stat">
           <div class="k">متوسط اليوم</div>
-          <div class="v num">${mask(C.money(Math.round(totalExp / C.daysInMonth(key)), { bare: true }))}</div>
-          <div class="d muted">على مدى الشهر كله</div>
+          <div class="v num">${mask(C.money(Math.round(totalExp / C.elapsedDays(key)), { bare: true }))}</div>
+          <div class="d muted">على مدى ${C.daysWord(C.elapsedDays(key))}</div>
         </div>
       </div>
 
@@ -376,7 +384,7 @@
         <div class="kv"><span class="k">إجمالي المصروف</span><span class="v num">${mask(C.money(tot.expense, { bare: true }))}</span></div>
         <div class="kv"><span class="k">إجمالي الدخل</span><span class="v num" style="color:var(--good)">${mask(C.money(tot.income, { bare: true }))}</span></div>
         <div class="kv"><span class="k">الصافي</span><span class="v num" style="color:${tot.net >= 0 ? 'var(--good)' : 'var(--danger)'}">${mask(C.money(tot.net, { bare: true }))}</span></div>
-        <div class="kv"><span class="k">مقارنة بالشهر اللي فات</span><span class="v num">${prevTot.expense ? (tot.expense > prevTot.expense ? '▲ ' : '▼ ') + Math.abs(Math.round(((tot.expense - prevTot.expense) / prevTot.expense) * 100)) + '%' : '—'}</span></div>
+        <div class="kv"><span class="k">${key === C.thisMonth() ? 'مقارنة بنفس الفترة من الشهر اللي فات' : 'مقارنة بالشهر اللي فات'}</span><span class="v num">${(() => { const base = key === C.thisMonth() ? C.prevPeriodTotals(key) : prevTot; return base.expense ? (tot.expense > base.expense ? '▲ ' : '▼ ') + Math.abs(Math.round(((tot.expense - base.expense) / base.expense) * 100)) + '%' : '—'; })()}</span></div>
       </div>
     </div>`;
   }
@@ -435,7 +443,7 @@
     return `<div class="wrap" style="padding-top:8px">
       <div class="card" style="background:var(--surface)">
         <div class="tiny muted">إجمالي اللي معاك</div>
-        <div class="num" style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:2px">${mask(C.money(total, { bare: true }))}</div>
+        <div class="num" style="font-size:28px;font-weight:800;margin-top:2px">${mask(C.money(total, { bare: true }))}</div>
         <div class="tiny muted" style="margin-top:4px">المحافظ المستبعدة مش داخلة في الرقم ده</div>
       </div>
       <div class="row" style="gap:10px;margin:12px 0">

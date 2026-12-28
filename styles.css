@@ -25,7 +25,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
 body{
-  font-family:"SF Arabic","Geeza Pro","Noto Kufi Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-family:"SF Arabic","Geeza Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Naskh Arabic","Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;
   font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   overscroll-behavior-y:contain;
 }
@@ -34,7 +34,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 a{color:var(--brand);text-decoration:none}
 h1,h2,h3,h4,p{margin:0}
-.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;direction:ltr;display:inline-block}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;direction:ltr;unicode-bidi:isolate;display:inline-block}
 
 /* ---------- top bar ---------- */
 #topbar{
@@ -44,10 +44,10 @@ h1,h2,h3,h4,p{margin:0}
   border-bottom:1px solid transparent;transition:border-color .2s;
 }
 #topbar.scrolled{border-bottom-color:var(--line)}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.2px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
 .brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,var(--brand),var(--brand-ink));
   display:grid;place-items:center;color:#fff;box-shadow:0 4px 10px rgba(14,124,102,.28)}
-.brand small{font-weight:600;color:var(--muted);font-size:11px;display:block;line-height:1.1;letter-spacing:0}
+.brand small{font-weight:600;color:var(--muted);font-size:11px;display:block;line-height:1.1}
 .top-actions{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
 .icon-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--surface);box-shadow:var(--shadow)}
 .icon-btn:active{transform:scale(.96)}
@@ -58,7 +58,7 @@ h1,h2,h3,h4,p{margin:0}
 .card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
 .card.flat{box-shadow:none;border:1px solid var(--line)}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 16px 10px}
-.section-head h2{font-size:15px;font-weight:800;letter-spacing:-.2px}
+.section-head h2{font-size:15px;font-weight:800}
 .section-head .link{font-size:13px;font-weight:700;color:var(--brand)}
 .muted{color:var(--muted)}
 .tiny{font-size:12px}
@@ -88,7 +88,7 @@ h1,h2,h3,h4,p{margin:0}
 .hero:after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;
   background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.16), transparent 62%)}
 .hero .label{font-size:13px;opacity:.82;font-weight:600}
-.hero .big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin-top:2px}
+.hero .big{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-top:2px}
 .hero .big .cur{font-size:15px;font-weight:700;opacity:.8;margin-inline-start:7px;letter-spacing:0}
 .hero .sub{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .hero .tag{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;display:inline-flex;gap:5px;align-items:center}
@@ -98,6 +98,17 @@ h1,h2,h3,h4,p{margin:0}
 .monthnav{display:flex;align-items:center;justify-content:space-between;margin:2px 16px 12px}
 .monthnav .m{font-weight:800;font-size:16px}
 .monthnav button{width:34px;height:34px;border-radius:11px;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink-2)}
+
+.quickadd{display:flex;align-items:center;gap:8px;margin:12px 16px 0;background:var(--surface);border-radius:16px;
+  padding:7px 8px 7px 12px;box-shadow:var(--shadow)}
+.quickadd .qa-ico{font-size:15px;line-height:1}
+.quickadd input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:13.5px;padding:6px 2px}
+.quickadd .qa-btn{background:var(--brand-soft);color:var(--brand-ink);font-weight:800;font-size:13px;
+  padding:9px 14px;border-radius:12px;white-space:nowrap}
+.nlbox{background:var(--brand-soft);border-radius:16px;padding:11px 12px;margin-bottom:14px}
+.nlbox .nl-label{font-size:12px;font-weight:800;color:var(--brand-ink);margin-bottom:7px}
+.nlbox .inp{background:var(--surface)}
+.nlbox .nl-hint{font-size:11px;color:var(--brand-ink);opacity:.75;margin-top:6px;font-weight:600}
 
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 16px 0}
 .stat{background:var(--surface);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow)}
@@ -159,7 +170,9 @@ h1,h2,h3,h4,p{margin:0}
 .sheet .grip{width:40px;height:4px;border-radius:99px;background:var(--line);margin:6px auto 4px}
 .sheet .head{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 10px}
 .sheet .head h3{font-size:16px;font-weight:800}
-.sheet .body{overflow-y:auto;padding:0 18px 8px;-webkit-overflow-scrolling:touch}
+.sheet .body{overflow-y:auto;padding:0 18px 10px;-webkit-overflow-scrolling:touch;flex:1 1 auto}
+.sheet .foot{flex:0 0 auto;padding:10px 18px calc(env(safe-area-inset-bottom) + 12px);background:var(--surface);
+  border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(16,32,28,.05)}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
 .inp{width:100%;background:var(--surface-2);border:1.5px solid transparent;border-radius:14px;padding:12px 14px;font-size:15px;outline:none;transition:border-color .15s, background .15s}
@@ -173,7 +186,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 
 /* amount pad */
 .amount-box{text-align:center;padding:6px 0 12px}
-.amount-box .val{font-size:40px;font-weight:800;letter-spacing:-1.5px;direction:ltr;font-variant-numeric:tabular-nums;min-height:48px}
+.amount-box .val{font-size:40px;font-weight:800;letter-spacing:-.5px;direction:ltr;font-variant-numeric:tabular-nums;min-height:48px}
 .amount-box .val .cur{font-size:16px;color:var(--muted);font-weight:700;margin-inline-start:8px;letter-spacing:0}
 .amount-box .hint{font-size:12px;color:var(--muted);font-weight:600;min-height:16px}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}

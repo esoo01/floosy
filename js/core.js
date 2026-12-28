@@ -154,6 +154,26 @@
     return d.getFullYear() + '-' + pad(d.getMonth() + 1);
   }
   function daysInMonth(key) { const [y, m] = key.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+  // how many days of this month have actually happened
+  function elapsedDays(key) {
+    if (key !== thisMonth()) return daysInMonth(key);
+    return Math.min(new Date().getDate(), daysInMonth(key));
+  }
+  function monthTotalsUntil(key, day) {
+    let exp = 0, inc = 0;
+    for (const t of get().txns) {
+      if (monthKey(t.date) !== key) continue;
+      if (parseYmd(t.date).getDate() > day) continue;
+      if (t.type === 'expense') exp += t.amount;
+      else if (t.type === 'income') inc += t.amount;
+    }
+    return { expense: exp, income: inc, net: inc - exp };
+  }
+  // the same stretch of days in the previous month, for a fair comparison
+  function prevPeriodTotals(key) {
+    const pk = addMonths(key, -1);
+    return monthTotalsUntil(pk, Math.min(elapsedDays(key), daysInMonth(pk)));
+  }
   function dayLabel(dateStr) {
     const d = parseYmd(dateStr);
     const t = today();
@@ -234,11 +254,14 @@
     const tot = monthTotals(key);
     const target = monthlyTarget();
     const dim = daysInMonth(key);
-    const day = new Date().getDate();
-    const left = Math.max(dim - day + 1, 1);
-    if (!target) return { daily: null, left, remaining: null };
+    const day = Math.min(new Date().getDate(), dim);
+    const left = Math.max(dim - day + 1, 1); // today counts
+    if (!target) return { daily: null, left, remaining: null, target, spent: tot.expense };
     const remaining = Math.max(target - tot.expense, 0);
-    return { daily: Math.round(remaining / left), left, remaining, over: tot.expense > target };
+    return {
+      daily: Math.floor(remaining / left), left, remaining, target,
+      spent: tot.expense, over: tot.expense > target
+    };
   }
 
   /* ---------------- mutation helpers ---------------- */
@@ -335,7 +358,7 @@
     KEY, CUR, MONTHS, DAYS, DAYS_SHORT, uid,
     load, save, get, set, blank, defCategories,
     money, moneyShort, fmtNum, parseAmount, daysWord, plural, count, MONTHS_SHORT,
-    ymd, today, parseYmd, monthKey, thisMonth, monthLabel, addMonths, daysInMonth, dayLabel, relDate, pad,
+    ymd, today, parseYmd, monthKey, thisMonth, monthLabel, addMonths, daysInMonth, elapsedDays, monthTotalsUntil, prevPeriodTotals, dayLabel, relDate, pad,
     wallets, wallet, cat, catName, catIcon, catColor, catOf,
     walletBalance, totalBalance, monthTxns, monthTotals, byCategory,
     budgetFor, monthlyTarget, safeToSpend,

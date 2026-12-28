@@ -49,6 +49,7 @@
         <div class="head"><h3>${esc(title)}</h3>
           <button class="icon-btn ghost" data-sheet-close aria-label="إغلاق">${V.icon('close', 20)}</button></div>
         <div class="body">${body}</div>
+        ${opts.footer ? `<div class="foot">${opts.footer}</div>` : ''}
       </div>`;
     root.appendChild(wrap);
     requestAnimationFrame(() => {
@@ -125,6 +126,16 @@
       `<button data-action="go" data-route="${r}" class="${st.route === r || (r === 'more' && subScreens.includes(st.route)) ? 'on' : ''}">
         ${V.icon(ic, 23)}<span>${label}</span></button>`).join('');
 
+    const homeNl = $('#home-nl');
+    if (homeNl) homeNl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const parsed = parseNatural(homeNl.value);
+      if (!parsed) { toast('مش فاهم الجملة، جرّب: قهوة 45'); return; }
+      const txt = homeNl.value; homeNl.value = '';
+      addSheet(null, parsed);
+    });
+
     const searchInput = $('#search-input');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
@@ -183,22 +194,24 @@
       <span>${c.icon}</span>${esc(c.name)}${c.parentId ? ' <span class="tiny muted">›</span>' : ''}</button>`).join('');
   }
 
-  function addSheet(existing) {
+  function addSheet(existing, prefill) {
     const s = C.get();
-    addState.type = existing ? existing.type : 'expense';
-    addState.expr = existing ? String(existing.amount / 100) : '';
-    addState.categoryId = existing ? existing.categoryId : null;
+    addState.type = existing ? existing.type : (prefill && prefill.type ? prefill.type : 'expense');
+    addState.expr = existing ? String(existing.amount / 100) : (prefill && prefill.amount ? String(prefill.amount / 100) : '');
+    addState.categoryId = existing ? existing.categoryId : (prefill && prefill.categoryId ? prefill.categoryId : null);
     addState.walletId = existing ? existing.walletId : (C.wallets()[0] || {}).id;
     addState.toWalletId = existing ? existing.toWalletId : null;
     addState.date = existing ? existing.date : C.today();
-    addState.note = existing ? (existing.note || '') : '';
+    addState.note = existing ? (existing.note || '') : (prefill && prefill.note ? prefill.note : '');
     addState.tags = existing ? (existing.tags || []) : [];
     st.editId = existing ? existing.id : null;
 
     const isTransfer = addState.type === 'transfer';
     const body = `
-      ${!existing ? `<div class="field" style="margin-bottom:10px">
-        <input class="inp" id="nl-input" placeholder="⚡ اكتب بسرعة: «قهوة 45» أو «صرفت 250 أكل»" autocomplete="off">
+      ${!existing ? `<div class="nlbox">
+        <div class="nl-label">⚡ إضافة سريعة بالكلام</div>
+        <input class="inp" id="nl-input" placeholder="قهوة 45 • صرفت 250 أكل • دخل 5000 مرتب" autocomplete="off" enterkeyhint="done">
+        <div class="nl-hint">اكتب ودوس Enter — أعبّي المبلغ والتصنيف، وإنت تراجع وتدوس سجّل.</div>
       </div>` : ''}
       <div class="seg" id="type-seg" style="margin-bottom:12px">
         ${[['expense', 'مصروف'], ['income', 'دخل'], ['transfer', 'تحويل']].map(([v, l]) =>
@@ -244,11 +257,11 @@
         <input class="inp" id="tx-note" value="${esc(addState.note)}" placeholder="مثلاً: غدا مع الشلة"></div>
       <div class="field"><label>تاجات (اختياري، بفاصلة)</label>
         <input class="inp" id="tx-tags" value="${esc((addState.tags || []).join(', '))}" placeholder="فرح، عربية"></div>
-      <button class="btn" id="save-tx" style="margin-bottom:8px">${existing ? 'احفظ التعديل' : 'سجّل الحركة'}</button>
-      ${existing ? `<button class="btn danger" id="del-tx" style="margin-bottom:8px">امسح الحركة</button>` : ''}
     `;
 
     const wrap = openSheet(existing ? 'تعديل حركة' : 'حركة جديدة', body, {
+      footer: `<button class="btn" id="save-tx">${existing ? 'احفظ التعديل' : 'سجّل الحركة'}</button>
+        ${existing ? `<button class="btn danger" id="del-tx" style="margin-top:8px">امسح الحركة</button>` : ''}`,
       onMount(el) {
         const valEl = $('#amt-val', el);
         const hintEl = $('#amt-hint', el);
@@ -871,6 +884,16 @@
         break;
       }
       case 'add': addSheet(null); break;
+      case 'home-nl-go': {
+        const inp = $('#home-nl');
+        const txt = inp ? inp.value : '';
+        if (!txt.trim()) { addSheet(null); break; }
+        const parsed = parseNatural(txt);
+        if (!parsed) { toast('مش فاهم الجملة، جرّب: قهوة 45'); break; }
+        if (inp) inp.value = '';
+        addSheet(null, parsed);
+        break;
+      }
       case 'tx': {
         const t = C.get().txns.find((x) => x.id === id);
         if (t) addSheet(t);
