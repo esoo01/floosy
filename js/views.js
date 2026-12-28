@@ -163,9 +163,9 @@
 
     return `
     <div class="monthnav">
-      <button data-action="month" data-dir="-1" aria-label="الشهر اللي فات">${icon('chevron', 18)}</button>
+      <button data-action="month" data-dir="-1" aria-label="الشهر اللي فات" style="transform:scaleX(-1)">${icon('chevron', 18)}</button>
       <div class="m">${esc(C.monthLabel(key))}${isThisMonth ? ' <span class="pill brand" style="font-size:10px;padding:3px 8px">الشهر الحالي</span>' : ''}</div>
-      <button data-action="month" data-dir="1" aria-label="الشهر اللي جاي" style="transform:scaleX(-1)">${icon('chevron', 18)}</button>
+      <button data-action="month" data-dir="1" aria-label="الشهر اللي جاي">${icon('chevron', 18)}</button>
     </div>
 
     <div class="hero">
@@ -193,7 +193,7 @@
       ${sts.daily !== null && isThisMonth ? `<div class="stat" style="grid-column:1/-1;background:var(--brand-soft);box-shadow:none">
         <div class="k" style="color:var(--brand-ink)">${icon('target', 14)} آمن للصرف النهاردة</div>
         <div class="v num" style="color:var(--brand-ink)">${mask(C.money(sts.daily, { bare: true }))}</div>
-        <div class="d" style="color:var(--brand-ink);opacity:.75">فاضل ${sts.left} يوم في الشهر</div>
+        <div class="d" style="color:var(--brand-ink);opacity:.75">فاضل ${C.daysWord(sts.left)} في الشهر</div>
       </div>` : ''}
     </div>
 
@@ -230,9 +230,9 @@
 
     return `
     <div class="monthnav">
-      <button data-action="month" data-dir="-1" aria-label="السابق">${icon('chevron', 18)}</button>
+      <button data-action="month" data-dir="-1" aria-label="السابق" style="transform:scaleX(-1)">${icon('chevron', 18)}</button>
       <div class="m">${esc(C.monthLabel(key))}</div>
-      <button data-action="month" data-dir="1" aria-label="التالي" style="transform:scaleX(-1)">${icon('chevron', 18)}</button>
+      <button data-action="month" data-dir="1" aria-label="التالي">${icon('chevron', 18)}</button>
     </div>
     <div class="searchbar">
       ${icon('search', 18, 'muted')}
@@ -270,7 +270,7 @@
     for (let i = 5; i >= 0; i--) {
       const k = C.addMonths(key, -i);
       const t = C.monthTotals(k);
-      series.push({ label: C.monthLabel(k), short: C.monthLabel(k, true).slice(0, 4), a: t.expense, b: t.income });
+      series.push({ label: C.monthLabel(k), short: C.monthLabel(k, true), a: t.expense, b: t.income });
     }
 
     // movers
@@ -303,9 +303,9 @@
 
     return `
     <div class="monthnav">
-      <button data-action="month" data-dir="-1" aria-label="السابق">${icon('chevron', 18)}</button>
+      <button data-action="month" data-dir="-1" aria-label="السابق" style="transform:scaleX(-1)">${icon('chevron', 18)}</button>
       <div class="m">${esc(C.monthLabel(key))}</div>
-      <button data-action="month" data-dir="1" aria-label="التالي" style="transform:scaleX(-1)">${icon('chevron', 18)}</button>
+      <button data-action="month" data-dir="1" aria-label="التالي">${icon('chevron', 18)}</button>
     </div>
 
     <div class="wrap">

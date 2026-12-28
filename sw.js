@@ -1,5 +1,5 @@
 /* فلوسي — service worker (offline shell) */
-const VERSION = 'floosy-v1.0.3';
+const VERSION = 'floosy-v1.0.4';
 const ASSETS = [
   './',
   './index.html',

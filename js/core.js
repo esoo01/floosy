@@ -7,6 +7,7 @@
     EGP: 'ج.م', SAR: 'ر.س', AED: 'د.إ', KWD: 'د.ك', QAR: 'ر.ق', USD: '$', EUR: '€', GBP: '£'
   };
   const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const MONTHS_SHORT = ['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
   const DAYS = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
   const DAYS_SHORT = ['حد','اتن','تل','أرب','خم','جم','سب'];
 
@@ -121,8 +122,14 @@
   function thisMonth() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
   function monthLabel(key, short) {
     const [y, m] = key.split('-').map(Number);
-    const nm = MONTHS[m - 1] || '';
+    const nm = (short ? MONTHS_SHORT[m - 1] : MONTHS[m - 1]) || '';
     return short ? nm : nm + ' ' + y;
+  }
+  function daysWord(n) {
+    if (n === 1) return 'يوم واحد';
+    if (n === 2) return 'يومين';
+    if (n >= 3 && n <= 10) return n + ' أيام';
+    return n + ' يوم';
   }
   function addMonths(key, n) {
     const [y, m] = key.split('-').map(Number);
@@ -310,7 +317,7 @@
   window.Core = {
     KEY, CUR, MONTHS, DAYS, DAYS_SHORT, uid,
     load, save, get, set, blank, defCategories,
-    money, moneyShort, fmtNum, parseAmount,
+    money, moneyShort, fmtNum, parseAmount, daysWord, MONTHS_SHORT,
     ymd, today, parseYmd, monthKey, thisMonth, monthLabel, addMonths, daysInMonth, dayLabel, relDate, pad,
     wallets, wallet, cat, catName, catIcon, catColor, catOf,
     walletBalance, totalBalance, monthTxns, monthTotals, byCategory,
