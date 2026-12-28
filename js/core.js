@@ -3,6 +3,7 @@
   'use strict';
 
   const KEY = 'floosy.v1';
+  const APP_VERSION = '1.0.8';
   const CUR = {
     EGP: 'ج.م', SAR: 'ر.س', AED: 'د.إ', KWD: 'د.ك', QAR: 'ر.ق', USD: '$', EUR: '€', GBP: '£'
   };
@@ -256,11 +257,16 @@
     const dim = daysInMonth(key);
     const day = Math.min(new Date().getDate(), dim);
     const left = Math.max(dim - day + 1, 1); // today counts
-    if (!target) return { daily: null, left, remaining: null, target, spent: tot.expense };
+    const cash = Math.max(totalBalance(), 0);
+    if (!target) {
+      return { daily: cash > 0 ? Math.floor(cash / left) : null, left, remaining: cash, target: 0,
+        spent: tot.expense, cash, capped: true };
+    }
     const remaining = Math.max(target - tot.expense, 0);
+    const spendable = Math.min(remaining, cash);   // never more than the money actually there
     return {
-      daily: Math.floor(remaining / left), left, remaining, target,
-      spent: tot.expense, over: tot.expense > target
+      daily: Math.floor(spendable / left), left, remaining, target,
+      spent: tot.expense, cash, capped: remaining > cash, over: tot.expense > target
     };
   }
 
@@ -355,7 +361,7 @@
   }
 
   window.Core = {
-    KEY, CUR, MONTHS, DAYS, DAYS_SHORT, uid,
+    KEY, APP_VERSION, CUR, MONTHS, DAYS, DAYS_SHORT, uid,
     load, save, get, set, blank, defCategories,
     money, moneyShort, fmtNum, parseAmount, daysWord, plural, count, MONTHS_SHORT,
     ymd, today, parseYmd, monthKey, thisMonth, monthLabel, addMonths, daysInMonth, elapsedDays, monthTotalsUntil, prevPeriodTotals, dayLabel, relDate, pad,

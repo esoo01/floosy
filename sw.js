@@ -1,19 +1,21 @@
 /* فلوسي — service worker (offline shell) */
-const VERSION = 'floosy-v1.0.7';
+const VERSION = 'floosy-v1.0.8';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.0.7',
-  './js/core.js?v=1.0.7',
-  './js/charts.js?v=1.0.7',
-  './js/views.js?v=1.0.7',
-  './js/app.js?v=1.0.7',
+  './styles.css?v=1.0.8',
+  './js/core.js?v=1.0.8',
+  './js/charts.js?v=1.0.8',
+  './js/views.js?v=1.0.8',
+  './js/app.js?v=1.0.8',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './fonts/noto-sans-arabic-400.woff2',
+  './fonts/noto-sans-arabic-700.woff2'
 ];
 
 self.addEventListener('install', (e) => {

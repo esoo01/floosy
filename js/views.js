@@ -201,7 +201,9 @@
       ${sts.daily !== null && isThisMonth ? `<div class="stat" style="grid-column:1/-1;background:var(--brand-soft);box-shadow:none">
         <div class="k" style="color:var(--brand-ink)">${icon('target', 14)} آمن للصرف النهاردة</div>
         <div class="v num" style="color:var(--brand-ink)">${mask(C.money(sts.daily, { bare: true }))}</div>
-        <div class="d" style="color:var(--brand-ink);opacity:.75">من ${mask(C.money(sts.remaining, { bare: true }))} فاضل على ${C.daysWord(sts.left)} (النهاردة داخلاهم)</div>
+        <div class="d" style="color:var(--brand-ink);opacity:.75">${sts.capped
+          ? `على قد اللي معاك فعلًا (${mask(C.money(sts.cash, { bare: true }))}) على ${C.daysWord(sts.left)}`
+          : `من ${mask(C.money(sts.remaining, { bare: true }))} فاضل على ${C.daysWord(sts.left)} (النهاردة داخلاهم)`}</div>
       </div>` : ''}
     </div>
 
@@ -579,7 +581,7 @@
         <div style="width:52px;height:52px;border-radius:17px;background:var(--brand-soft);display:grid;place-items:center;color:var(--brand-ink)">${icon('wallet', 26)}</div>
         <div style="flex:1">
           <div style="font-weight:800;font-size:16px">فلوسي</div>
-          <div class="tiny muted">نسخة 1.0 • بياناتك على تليفونك</div>
+          <div class="tiny muted">نسخة ${C.APP_VERSION} • بياناتك على تليفونك</div>
         </div>
         <button class="icon-btn ghost" data-action="install" aria-label="تثبيت">${icon('download', 20)}</button>
       </div>
@@ -625,7 +627,7 @@
       <div class="section-head"><h2>التطبيق</h2></div>
       <div class="card">
         <div class="kv" data-action="install" style="cursor:pointer"><span class="k">${icon('download', 16)} ثبّت فلوسي على الشاشة الرئيسية</span><span class="v">›</span></div>
-        <div class="kv"><span class="k">نسخة</span><span class="v">1.0.0</span></div>
+        <div class="kv"><span class="k">نسخة</span><span class="v">${C.APP_VERSION}</span></div>
         <div class="kv"><span class="k">التخزين</span><span class="v">على التليفون</span></div>
         <div class="kv"><span class="k">شغال أوفلاين</span><span class="v">أيوه</span></div>
       </div>

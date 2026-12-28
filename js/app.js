@@ -35,6 +35,32 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), (opts && opts.ms) || 2200);
   }
 
+  function toastUndo(msg, undoFn) {
+    const el = $('#toast');
+    if (!el) return;
+    el.innerHTML = `<span>${esc(msg)}</span> <button style="color:#7FE3C6;font-weight:800;margin-inline-start:10px" id="toast-undo">تراجع</button>`;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    const hide = () => { el.classList.remove('show'); el.innerHTML = ''; };
+    toastTimer = setTimeout(hide, 5000);
+    const b = $('#toast-undo');
+    if (b) b.onclick = () => { undoFn(); hide(); render(); toast('رجعت ✓'); };
+  }
+
+  function quickSave(text) {
+    const parsed = parseNatural(text);
+    if (!parsed || !parsed.amount) { toast('مش لاقي مبلغ في الجملة، جرّب: قهوة 45'); return false; }
+    const w = C.wallets()[0];
+    if (!w) { toast('ضيف محفظة الأول'); return false; }
+    const row = C.addTxn({
+      type: parsed.type, amount: parsed.amount, categoryId: parsed.categoryId,
+      walletId: w.id, toWalletId: null, date: C.today(), note: parsed.note || '', tags: []
+    });
+    render();
+    toastUndo('اتسجلت: ' + (parsed.note || C.catName(parsed.categoryId)) + ' ' + C.money(parsed.amount), () => { C.deleteTxn(row.id); });
+    return true;
+  }
+
   /* ---------------- sheets ---------------- */
   const sheetStack = [];
   function openSheet(title, body, opts) {
@@ -130,10 +156,9 @@
     if (homeNl) homeNl.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
-      const parsed = parseNatural(homeNl.value);
-      if (!parsed) { toast('مش فاهم الجملة، جرّب: قهوة 45'); return; }
-      const txt = homeNl.value; homeNl.value = '';
-      addSheet(null, parsed);
+      const txt = homeNl.value.trim();
+      if (!txt) return;
+      if (quickSave(txt)) homeNl.value = '';
     });
 
     const searchInput = $('#search-input');
@@ -412,6 +437,11 @@
 
   /* ---------------- natural language parse ---------------- */
   const KW = [
+    [/عيش|خضار|فاكه|لحمة|لحم|فراخ|جزار|فرن|بقالة|سوبر ماركت/i, 'c-food'],
+    [/صيانة|سباك|كهربائي|نجار|تنظيف|شغالة|بواب/i, 'c-home'],
+    [/تحليل|أشعة|اشعة|أسنان|اسنان|دكتور|عيادة|مستشفى|دوا|صيدلية/i, 'c-health'],
+    [/حلاق|كوافير|جيم|تمرين|نادي/i, 'c-fun'],
+    [/قسط|أقساط|اقساط|جمعية|سلفة|سلفه/i, 'c-other'],
     [/قهو|كافيه|كافي|coffee|نسكافيه|starbucks|ستاربكس/i, 'c-coffee'],
     [/أكل|اكل|غدا|غداء|عشا|عشاء|فطار|فطور|مطعم|ساندوتش|برجر|بيتزا|food|lunch|dinner|breakfast/i, 'c-food'],
     [/تاكسي|اوبر|أوبر|اوبر|مواصلات|بنزين|مترو|أتوبيس|اتوبيس|uber|taxi|بنزينة|باص/i, 'c-trans'],
@@ -438,6 +468,7 @@
       if (re.test(raw)) { categoryId = id; break; }
     }
     if (type === 'income' && !categoryId) categoryId = 'i-other';
+    if (type === 'expense' && !categoryId) categoryId = 'c-other';
     const note = raw.replace(m[0], '').replace(/صرفت|دفعت|دخل|قبضت|استلمت|من|على|في|بـ|ب/g, '').trim().replace(/\s+/g, ' ');
     return { amount, type, categoryId, note: note || raw.replace(m[0], '').trim() };
   }
@@ -886,12 +917,9 @@
       case 'add': addSheet(null); break;
       case 'home-nl-go': {
         const inp = $('#home-nl');
-        const txt = inp ? inp.value : '';
-        if (!txt.trim()) { addSheet(null); break; }
-        const parsed = parseNatural(txt);
-        if (!parsed) { toast('مش فاهم الجملة، جرّب: قهوة 45'); break; }
-        if (inp) inp.value = '';
-        addSheet(null, parsed);
+        const txt = inp ? inp.value.trim() : '';
+        if (!txt) { addSheet(null); break; }
+        if (quickSave(txt) && inp) inp.value = '';
         break;
       }
       case 'tx': {
