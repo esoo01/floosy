@@ -125,6 +125,23 @@
     const nm = (short ? MONTHS_SHORT[m - 1] : MONTHS[m - 1]) || '';
     return short ? nm : nm + ' ' + y;
   }
+  function plural(n, forms) {
+    if (n === 0) return forms[3];
+    if (n === 1) return forms[0];
+    if (n === 2) return forms[1];
+    if (n >= 3 && n <= 10) return n + ' ' + forms[2];
+    return n + ' ' + forms[3];
+  }
+  const WORDS = {
+    wallet: ['محفظة واحدة', 'محفظتين', 'محافظ', 'محفظة'],
+    category: ['تصنيف واحد', 'تصنيفين', 'تصنيفات', 'تصنيف'],
+    txn: ['حركة واحدة', 'حركتين', 'حركات', 'حركة'],
+    budget: ['ميزانية واحدة', 'ميزانيتين', 'ميزانيات', 'ميزانية'],
+    item: ['بند واحد', 'بندين', 'بنود', 'بند'],
+    goal: ['هدف واحد', 'هدفين', 'أهداف', 'هدف'],
+    debt: ['دين واحد', 'دينين', 'ديون', 'دين']
+  };
+  function count(n, kind) { return plural(n, WORDS[kind] || WORDS.item); }
   function daysWord(n) {
     if (n === 1) return 'يوم واحد';
     if (n === 2) return 'يومين';
@@ -317,7 +334,7 @@
   window.Core = {
     KEY, CUR, MONTHS, DAYS, DAYS_SHORT, uid,
     load, save, get, set, blank, defCategories,
-    money, moneyShort, fmtNum, parseAmount, daysWord, MONTHS_SHORT,
+    money, moneyShort, fmtNum, parseAmount, daysWord, plural, count, MONTHS_SHORT,
     ymd, today, parseYmd, monthKey, thisMonth, monthLabel, addMonths, daysInMonth, dayLabel, relDate, pad,
     wallets, wallet, cat, catName, catIcon, catColor, catOf,
     walletBalance, totalBalance, monthTxns, monthTotals, byCategory,

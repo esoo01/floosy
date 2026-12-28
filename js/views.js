@@ -188,7 +188,7 @@
       <div class="stat">
         <div class="k">${icon('wallet', 14)} إجمالي اللي معاك</div>
         <div class="v num">${mask(C.money(C.totalBalance(), { bare: true }))}</div>
-        <div class="d muted">${ws.length} محفظة</div>
+        <div class="d muted">${C.count(ws.length, 'wallet')}</div>
       </div>
       ${sts.daily !== null && isThisMonth ? `<div class="stat" style="grid-column:1/-1;background:var(--brand-soft);box-shadow:none">
         <div class="k" style="color:var(--brand-ink)">${icon('target', 14)} آمن للصرف النهاردة</div>
@@ -245,7 +245,7 @@
       <button class="chip ${st.catId ? 'on' : ''}" data-action="filter-cat">${st.catId ? esc(C.catName(st.catId)) : 'كل التصنيفات'}</button>
     </div>
     <div class="row between" style="padding:14px 16px 4px">
-      <div class="small muted">${rows.length} حركة</div>
+      <div class="small muted">${C.count(rows.length, 'txn')}</div>
       <div class="small"><span class="muted">مصروف</span> <b class="num">${mask(C.money(tot, { bare: true }))}</b>${inc ? ` • <span class="muted">دخل</span> <b class="num" style="color:var(--good)">${mask(C.money(inc, { bare: true }))}</b>` : ''}</div>
     </div>
     <div class="list">
@@ -312,7 +312,7 @@
       <div class="card">
         <div class="row between" style="margin-bottom:6px">
           <h2 style="font-size:16px;font-weight:800">فلوسي راحت فين؟</h2>
-          <span class="pill">${cats.length} تصنيف</span>
+          <span class="pill">${C.count(cats.length, 'category')}</span>
         </div>
         ${totalExp ? `
         <div class="donutwrap">
@@ -558,12 +558,12 @@
   function more() {
     const s = C.get().settings;
     const rows = [
-      ['wallets', 'wallet', 'المحافظ', C.wallets().length + ' محفظة'],
-      ['categories', 'grid', 'التصنيفات', C.get().categories.filter((c) => !c.parentId).length + ' تصنيف'],
-      ['budget', 'target', 'الميزانية', C.get().budgets.length + ' ميزانية'],
-      ['recurring', 'repeat', 'المتكرر والاشتراكات', C.get().recurring.length + ' بند'],
-      ['goals', 'target', 'أهداف الادخار', C.get().goals.length + ' هدف'],
-      ['debts', 'handshake', 'الديون', C.get().debts.length + ' دين'],
+      ['wallets', 'wallet', 'المحافظ', C.count(C.wallets().length, 'wallet')],
+      ['categories', 'grid', 'التصنيفات', C.count(C.get().categories.filter((c) => !c.parentId).length, 'category')],
+      ['budget', 'target', 'الميزانية', C.count(C.get().budgets.length, 'budget')],
+      ['recurring', 'repeat', 'المتكرر والاشتراكات', C.count(C.get().recurring.length, 'item')],
+      ['goals', 'target', 'أهداف الادخار', C.count(C.get().goals.length, 'goal')],
+      ['debts', 'handshake', 'الديون', C.count(C.get().debts.length, 'debt')],
       ['settings', 'settings', 'الإعدادات والنسخ الاحتياطي', '']
     ];
     return `<div class="wrap" style="padding-top:8px">
